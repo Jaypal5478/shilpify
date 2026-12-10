@@ -37,7 +37,7 @@ The form posts to FormSubmit at sales@shilpify.in. The first submission sends an
 
 ## Lead tracking
 
-All tracking lives at the top of `assets/js/main.js`. Paste the Google Analytics 4 measurement ID (and, optionally, a Microsoft Clarity ID) into `ANALYTICS` when the site goes live; nothing else needs to change.
+All tracking lives at the top of `assets/js/main.js`. GA4 property "shilpify.in" (ID G-67QM4H0YJ2, in its own "Shilpify Packaging" Analytics account) is set in `ANALYTICS`; a Microsoft Clarity ID can be added there too. Analytics only loads on shilpify.in, so local test visits are not counted.
 
 Events sent to GA4 (each carries `page_path`, `page_name` and, for clicks, `link_location` such as hero, mobile_bar, floating_button, closing_band, header, footer):
 
@@ -47,6 +47,7 @@ Events sent to GA4 (each carries `page_path`, `page_name` and, for clicks, `link
 | `phone_click` / `email_click` | Phone or email links |
 | `quote_button_click` | Any "Get a quote" button or Contact link |
 | `form_start` | Visitor starts filling the quote form |
+| `quote_form_attempt` | Visitor pressed Send with valid details (counted even if they leave while it sends) |
 | `quote_form_submit` | Quote form sent successfully |
 | `form_error` | Form blocked (no email or phone) or failed to send |
 

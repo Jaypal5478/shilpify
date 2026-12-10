@@ -9,7 +9,8 @@
   window.dataLayer = window.dataLayer || [];
   window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
   var DEBUG = /[?&]debug_tracking=1/.test(location.search);
-  if (ANALYTICS.ga4) {
+  var LIVE = /(^|\.)shilpify\.in$/.test(location.hostname); // don't count local/test visits
+  if (ANALYTICS.ga4 && LIVE) {
     var gs = document.createElement('script');
     gs.async = true;
     gs.src = 'https://www.googletagmanager.com/gtag/js?id=' + ANALYTICS.ga4;
@@ -17,7 +18,7 @@
     window.gtag('js', new Date());
     window.gtag('config', ANALYTICS.ga4, DEBUG ? { debug_mode: true } : {});
   }
-  if (ANALYTICS.clarity) {
+  if (ANALYTICS.clarity && LIVE) {
     (function (c, l, a, r, i, t, y) {
       c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
       t = l.createElement(r); t.async = 1; t.src = 'https://www.clarity.ms/tag/' + i;
@@ -372,17 +373,35 @@
       data.first_visit = first.source + ', landed on ' + first.landing + ' on ' + first.date;
       data.pages_viewed = session.pages.join(' → ');
       data._subject = 'New quote request: ' + pageName + ' (shilpify.in)';
+      // The form service can take up to a minute to confirm; reassure the visitor meanwhile
+      track('quote_form_attempt', { product_category: data.category || '', traffic_source: session.source });
+      var waitNote = document.getElementById('form-wait');
+      if (!waitNote) {
+        waitNote = document.createElement('p');
+        waitNote.id = 'form-wait';
+        waitNote.className = 'form-hint';
+        waitNote.setAttribute('role', 'status');
+        submit.parentNode.parentNode.insertBefore(waitNote, submit.parentNode.nextSibling);
+      }
+      waitNote.textContent = '';
+      var waitTimer = setTimeout(function () {
+        waitNote.textContent = 'Still sending your request. This can take up to a minute, so please keep this page open.';
+      }, 5000);
       fetch(form.getAttribute('data-endpoint'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify(data)
       }).then(function (r) { return r.json(); }).then(function (res) {
+        clearTimeout(waitTimer);
+        waitNote.textContent = '';
         if (res && (res.success === true || res.success === 'true')) {
           form.style.display = 'none';
           document.getElementById('form-ok').classList.add('show');
           track('quote_form_submit', { product_category: data.category || '', traffic_source: session.source, first_source: first.source });
         } else { throw new Error('failed'); }
       }).catch(function () {
+        clearTimeout(waitTimer);
+        waitNote.textContent = '';
         track('form_error', { reason: 'send_failed' });
         err.style.display = 'block';
         submit.disabled = false;
