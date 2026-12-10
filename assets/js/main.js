@@ -4,7 +4,7 @@
      Paste the IDs here when the site goes live; nothing else needs to change.
      ga4: Google Analytics 4 measurement ID, e.g. 'G-XXXXXXXXXX'
      clarity: Microsoft Clarity project ID (optional, free heatmaps and session recordings) */
-  var ANALYTICS = { ga4: '', clarity: '' };
+  var ANALYTICS = { ga4: 'G-67QM4H0YJ2', clarity: '' };
 
   window.dataLayer = window.dataLayer || [];
   window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
