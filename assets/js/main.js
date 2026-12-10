@@ -1,5 +1,10 @@
 /* Shilpify Packaging — site scripts */
 (function () {
+  // Show the homepage as the bare domain, even when reached via /index.html
+  if (/\/index\.html$/.test(location.pathname) && history.replaceState) {
+    history.replaceState(null, '', location.pathname.replace(/index\.html$/, '') + location.search + location.hash);
+  }
+
   /* ---------- Analytics ----------
      Paste the IDs here when the site goes live; nothing else needs to change.
      ga4: Google Analytics 4 measurement ID, e.g. 'G-XXXXXXXXXX'
