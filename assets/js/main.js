@@ -71,7 +71,9 @@
   }
 
   // WhatsApp links open with the page the visitor was reading, so you see it in the chat
-  var waText = "Hello Shilpify Packaging, I'd like a quote for packaging.\n\n(I was looking at: " + pageName + ' – ' + location.hostname.replace(/^www\./, '') + location.pathname + ')';
+  // A page can set its own opening line with <body data-wa-intro="...">
+  var waIntro = document.body.getAttribute('data-wa-intro') || "I'd like a quote for packaging.";
+  var waText = 'Hello Shilpify Packaging, ' + waIntro + '\n\n(I was looking at: ' + pageName + ' – ' + location.hostname.replace(/^www\./, '') + location.pathname + ')';
   document.querySelectorAll('a[href^="https://wa.me/"]').forEach(function (a) {
     a.setAttribute('href', a.getAttribute('href').split('?')[0] + '?text=' + encodeURIComponent(waText));
   });
@@ -372,7 +374,7 @@
       data.traffic_source = session.source;
       data.first_visit = first.source + ', landed on ' + first.landing + ' on ' + first.date;
       data.pages_viewed = session.pages.join(' → ');
-      data._subject = 'New quote request: ' + pageName + ' (shilpify.in)';
+      data._subject = 'New ' + (data.request_type ? data.request_type.toLowerCase() : 'quote') + ' request: ' + pageName + ' (shilpify.in)';
       // The form service can take up to a minute to confirm; reassure the visitor meanwhile
       track('quote_form_attempt', { product_category: data.category || '', traffic_source: session.source });
       var waitNote = document.getElementById('form-wait');
@@ -397,7 +399,7 @@
         if (res && (res.success === true || res.success === 'true')) {
           form.style.display = 'none';
           document.getElementById('form-ok').classList.add('show');
-          track('quote_form_submit', { product_category: data.category || '', traffic_source: session.source, first_source: first.source });
+          track('quote_form_submit', { request_type: data.request_type || 'quote', product_category: data.category || '', traffic_source: session.source, first_source: first.source });
         } else { throw new Error('failed'); }
       }).catch(function () {
         clearTimeout(waitTimer);
