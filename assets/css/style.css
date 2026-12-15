@@ -588,3 +588,6 @@ a.soft-card:hover{border-color:var(--green-500);color:inherit}
 
 /* Quote form hint */
 .form-hint{font-size:14px;color:#555A58;margin:-6px 0 0}
+
+/* print: keep only the page content (e.g. the packaging brief) */
+@media print{.topbar,.site-header,.site-footer,.mbar,.wa-float,.skip{display:none!important}.reveal{opacity:1!important;transform:none!important}}

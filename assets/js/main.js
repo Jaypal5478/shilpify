@@ -188,6 +188,22 @@
     tool.addEventListener('input', calc);
     tool.addEventListener('change', calc);
     calc();
+    // Optional WhatsApp button that carries the spec entered in the tool
+    var waBtn = tool.querySelector('[data-bt-wa]');
+    function setWa() {
+      if (!waBtn) return;
+      var t = 'Hello Shilpify Packaging, please send me your exact price for this corrugated box:\n' +
+        'Size (internal): ' + state.l + ' x ' + state.w + ' x ' + state.h + ' mm\n' +
+        'Ply: ' + state.ply + ' ply, liner paper ' + state.gsm + ' GSM\n' +
+        'Printing: ' + state.print + '\n' +
+        'Quantity: ' + (state.qty ? state.qty.toLocaleString('en-IN') : 'to confirm') + ' boxes\n' +
+        'Estimated board weight: about ' + Math.round(state.grams) + ' g per box\n\n' +
+        '(I was looking at: ' + pageName + ' – ' + location.hostname.replace(/^www\./, '') + location.pathname + ')';
+      waBtn.setAttribute('href', 'https://wa.me/919016999061?text=' + encodeURIComponent(t));
+    }
+    tool.addEventListener('input', setWa);
+    tool.addEventListener('change', setWa);
+    setWa();
     var apply = tool.querySelector('[data-bt-apply]');
     var msgEl = document.getElementById('message');
     if (apply && msgEl) {
